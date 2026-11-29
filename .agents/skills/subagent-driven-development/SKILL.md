@@ -5,14 +5,13 @@ description: Use when executing implementation plans with independent tasks in t
 
 # Subagent-Driven Development
 
-Execute plan by dispatching a fresh implementer subagent per task, a task review (spec compliance + code quality) after each, and a broad whole-branch review at the end.
+Execute substantial plans by dispatching a fresh implementer for each meaningful task, a task review (spec compliance + code quality) after each, and one broad whole-branch review at the end. For small local work, use the inline route; batch same-shape low-risk edits when one owner and one review can cover them.
 
 **Why subagents:** You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused and succeed at their task. They should never inherit your session's context or history — you construct exactly what they need. This also preserves your own context for coordination work.
 
-**Core principle:** Fresh subagent per task + task review (spec + quality) + broad final review = high quality, fast iteration
+**Core principle:** One bounded implementer and one scoped task review for each meaningful task, followed by one broad final review: this keeps the quality gates while avoiding serial review overhead for tiny edits. Batch same-shape low-risk edits when they share an owner and acceptance criteria.
 
-**Narration:** between tool calls, narrate at most one short line — the
-ledger and the tool results carry the record.
+**Narration:** Before each new dispatch batch, show one compact manifest with task, role, model, and reasoning effort. Do not ask for approval when every choice follows the user's allowlist. For follow-ups or a changed assignment, show only the changed row. Otherwise narrate at most one short line between tool calls — the ledger and tool results carry the record.
 
 **Continuous execution:** Do not pause to check in with your human partner between tasks. Execute all tasks from the plan without stopping. The only reasons to stop are the four named below, or all tasks complete. "Should I continue?" prompts and progress summaries waste their time — they asked you to execute the plan, so execute it.
 
@@ -138,40 +137,36 @@ ledger.
 
 ## Model Selection
 
-Use the least powerful model that can handle each role to conserve cost and increase speed.
+The user's explicit model and reasoning-effort preferences are binding. For this installation, use only these pairs for subagents:
 
-**Mechanical implementation tasks** (isolated functions, clear specs, 1-2 files): use a fast, cheap model. Most implementation tasks are mechanical when the plan is well-specified.
+| Model | Reasoning effort | Typical use |
+| --- | --- | --- |
+| `gpt-6.1-terra` | `medium` | Bounded implementation from a complete brief; ordinary scoped review of a small diff. |
+| `gpt-6.1-terra` | `high` | Multi-file integration, difficult debugging, security-sensitive work, or substantial task review. |
+| `gpt-6-luna` | `max` | Architecture and product decisions with high uncertainty; final review of a substantial or high-risk branch. |
 
-**Integration and judgment tasks** (multi-file coordination, pattern matching, debugging): use a standard model.
+**Review tasks:** choose an allowed pair by diff size and risk. A small fix
+re-review can use Terra medium; a substantive or risky review uses Terra
+high. Keep the scoped review gate for every meaningful SDD task.
 
-**Architecture and design tasks**: use the most capable available model.
-The final whole-branch review is one of these — dispatch it on the most
-capable available model, not the session default.
+**Fix-loop escalation (rounds 4-5):** move from Terra medium to Terra high,
+then to Luna max when a capability increase is justified. If the implementer
+already used Luna max, use a fresh Luna max context only when the brief or
+evidence has materially improved; otherwise stop and report the blocker or
+ask the user to revise the scope. Never escalate outside the allowlist.
 
-**Review tasks**: choose the model with the same judgment, scaled to the
-diff's size, complexity, and risk. A small mechanical diff does not need the
-most capable model; a subtle concurrency change does. Scoped re-reviews of
-small fix diffs take a cheap-to-mid tier.
+**Always specify both model and effort explicitly when dispatching.** Never
+select `gpt-6.2-sol`, `gpt-6.2-astra`, or another model unless the user
+explicitly changes the allowlist. Tool availability, an agent role, or a
+template example does not grant permission. A global default is only a
+fallback; an explicit spawn value takes precedence.
 
-**Fix-loop escalation (rounds 4-5)**: use a model at least one tier above
-the implementer that got stuck.
-
-**Always specify the model explicitly when dispatching a subagent.** An
-omitted model inherits your session's model — often the most capable and
-most expensive — which silently defeats this section.
-
-**Turn count beats token price.** Wall-clock and context cost scale with how
-many turns a subagent takes, and the cheapest models routinely take 2-3× the
-turns on multi-step work — costing more overall. Use a mid-tier model as the
-floor for reviewers and for implementers working from prose descriptions.
-When the task's plan text contains the complete code to write, the
-implementation is transcription plus testing: use the cheapest tier for
-that implementer. Single-file mechanical fixes also take the cheapest tier.
-
-**Task complexity signals (implementation tasks):**
-- Touches 1-2 files with a complete spec → cheap model
-- Touches multiple files with integration concerns → standard model
-- Requires design judgment or broad codebase understanding → most capable model
+Before each dispatch batch, show one compact user-visible manifest with task,
+role, model, and effort, and record the same assignments in the ledger. Do not
+ask for per-agent approval when the choice is allowed. If no allowed pair is
+available or the work appears to require an unapproved model, stop before
+dispatch and ask once. Select among the approved pairs by task risk and
+uncertainty, not by a generic “cheapest model” rule.
 
 ## The Task Loop
 
@@ -183,16 +178,16 @@ Everything you paste into a dispatch prompt — and everything a subagent
 prints back — stays resident in your context for the rest of the session
 and is re-read on every later turn. Hand artifacts over as files.
 
-**Waiting on dispatched subagents:** never poll a wait interface with
-short timeouts, and never sit in one silent, open-ended wait either.
-While you have local work — ledger updates, packaging the next review,
-reading reports — keep working; child results arrive on their own.
-When you are genuinely idle, wait in bounded stretches (five to ten
-minutes, where your platform allows), and between stretches post one
-line of status and reconcile your live children: list them, and chase
-any that finished without reporting. A bounded stretch keeps nearly
-all of a long wait's efficiency while guaranteeing a stuck or lost
-child is noticed within minutes, not at the end of the session.
+**Waiting on dispatched subagents:** never poll with short timeouts. While
+you have independent local work — ledger updates, packaging a review, or
+reading a completed report — keep working instead of waiting. When genuinely
+idle, wait for the first event across the outstanding children in one group
+when the host supports it; do not wait for them serially. Use bounded waits
+where required by the host. On wake, reconcile the changed child and continue
+the next independent step. A timeout with no activity is not a reason to send
+a status-only message or shorten the next wait; continue useful work or wait
+again only if genuinely idle. Surface material progress, blockers, and
+decisions, not empty polls.
 
 ### 1. Dispatch the implementer
 

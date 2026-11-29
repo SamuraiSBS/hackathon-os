@@ -3,8 +3,18 @@
 Part of superpowers:subagent-driven-development. Run it once, before
 dispatching Task 1.
 
-Before dispatching Task 1, scan the plan once for conflicts, writing down
-what you checked as you check it:
+Before dispatching Task 1, create a coverage map from the agreed requirements
+and plan. Use one row per requirement or acceptance criterion with these
+columns: requirement/criterion, owning task, verification evidence, affected
+user-facing entry points or critical callers, and coverage status. Enumerate
+the relevant routes, commands, APIs, platforms, and other entry points from
+the spec and project map; every affected surface must appear in the owning
+task's file scope or have an explicit “no change” rationale. Resolve every
+unowned requirement, missing verification, or unexplained entry point before
+dispatch. Record the map in the progress ledger.
+
+Then scan the plan once for conflicts, writing down what you checked as you
+check it:
 
 - tasks that contradict each other or the plan's Global Constraints
 - anything the plan explicitly mandates that the review rubric treats as a

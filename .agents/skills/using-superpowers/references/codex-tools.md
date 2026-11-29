@@ -47,34 +47,39 @@ two-thirds of all wait calls were short polls that timed out.
 - While you still have local work, do not wait at all. A completed
   child's final answer is pushed into your mailbox and arrives with
   your next turn.
-- When you are genuinely idle with children outstanding, wait in
-  bounded stretches: `wait_agent` with `timeout_ms` 300000-600000
-  (5-10 minutes). After each stretch — wake or timeout — post one
-  status line, run `list_agents`, and chase any child that finished
-  without reporting. Never stack polls shorter than five minutes; the
-  event subscription wakes a bounded stretch just as fast as a short
-  one.
-- Completion mail cannot wake an idle controller (it is delivered
-  without triggering a turn); covering that idle window is
-  `wait_agent`'s only job. A stretch that times out with no activity
-  is your cue to reconcile, not to shorten the next stretch.
+- When you are genuinely idle with children outstanding, use an event wait
+  for the first completion or blocker across the batch when the host supports
+  it. Otherwise use `wait_agent` with a bounded `timeout_ms` of 300000-600000
+  (5-10 minutes) for the relevant child. Reconcile children on wake; after a
+  timeout, continue independent work or wait again only if still idle. Do not
+  post a user-facing status line for an empty timeout, and never stack polls
+  shorter than five minutes.
+- Completion mail may not wake an idle controller; an event wait covers that
+  idle window. A stretch that times out with no activity is not a reason to
+  poll more frequently.
 
 ## Model routing on spawns
 
-Every `spawn_agent` you issue — including when you are yourself a
-spawned child running a fan-out — sets `model` AND `reasoning_effort`
-explicitly, per the Model Selection rules of the skill you are
-executing. Setting `model` alone is a trap: the child's effort
-silently resets to that model's default, not to yours.
+For Hackathon OS work in this installation, every `spawn_agent` call —
+including a spawned child that starts its own fan-out — must explicitly set
+both `model` and `reasoning_effort` to one of the approved pairs:
 
-Ask your human partner to add a machine-level backstop to
-`~/.codex/config.toml` so any spawn that slips through still routes to
-a deliberate tier instead of silently inheriting the session's most
-expensive model:
+- `gpt-6.1-terra` with `medium` or `high`
+- `gpt-6-luna` with `max`
+
+Do not use another model or effort unless the user explicitly changes the
+preference. Setting only `model` is not enough: the child's effort can fall
+back to that model's default. Record and show the assignment in the dispatch
+manifest described in `docs/EXECUTION-AND-DELEGATION.md`.
+
+A machine-level default may reduce accidental inheritance, but it is only a
+fallback and does not enforce the allowlist: explicit spawn values win. Do not
+edit `~/.codex/config.toml` as part of a repository change. If the user wants
+a Terra medium fallback for other Codex work too, this is the optional setting:
 
 ```toml
 [agents]
-default_subagent_model = "<a mid-tier model from your spawn allowlist>"
+default_subagent_model = "gpt-6.1-terra"
 default_subagent_reasoning_effort = "medium"
 ```
 

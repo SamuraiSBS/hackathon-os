@@ -13,6 +13,14 @@ When you have multiple unrelated failures (different test files, different subsy
 
 **Core principle:** Dispatch one agent per independent problem domain. Let them work concurrently.
 
+**Model and communication policy:** In Hackathon OS tasks, follow
+`docs/EXECUTION-AND-DELEGATION.md` for allowed model/effort pairs. Before a
+fan-out, show one concise manifest listing each task, role, model, and effort;
+record the same mapping in the task ledger. Do not ask for per-agent approval
+when the choices are allowed. If no allowed model is available, stop before
+dispatch rather than silently substituting. Keep routine progress in the
+report; surface blockers and required decisions promptly.
+
 ## When to Use
 
 ```dot
@@ -68,11 +76,28 @@ Each agent gets:
 Issue all three subagent dispatches in the same response — they run in parallel:
 
 ```text
-Subagent (general-purpose): "Fix agent-tool-abort.test.ts failures"
-Subagent (general-purpose): "Fix batch-completion-behavior.test.ts failures"
-Subagent (general-purpose): "Fix tool-approval-race-conditions.test.ts failures"
+Subagent (general-purpose):
+  description: "Fix agent-tool-abort.test.ts failures"
+  model: gpt-6.1-terra
+  reasoning_effort: medium
+  prompt: "..."
+Subagent (general-purpose):
+  description: "Fix batch-completion-behavior.test.ts failures"
+  model: gpt-6.1-terra
+  reasoning_effort: medium
+  prompt: "..."
+Subagent (general-purpose):
+  description: "Fix tool-approval-race-conditions.test.ts failures"
+  model: gpt-6.1-terra
+  reasoning_effort: medium
+  prompt: "..."
 # All three run concurrently.
 ```
+
+When several agents are outstanding, continue any independent work while
+results arrive. When idle, wait for the first completion or blocker across
+the batch if the host supports it; do not poll each agent or wait serially.
+Reconcile the completed results together before integrating.
 
 Multiple dispatch calls in one response = parallel execution. One per response = sequential.
 
