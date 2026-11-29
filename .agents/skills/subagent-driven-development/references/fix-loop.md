@@ -26,12 +26,14 @@ choices. If your harness cannot send another message to a live subagent,
 dispatch a fresh implementer carrying the brief path, the report-file path,
 and the findings — the report file is the persistent memory either way.
 
-**Rounds 4-5 — dispatch a fresh implementer on a more capable model** (per
-SKILL.md's Model Selection), with the brief path, the report-file path, the open
-findings, and this framing: "A prior implementer attempted this task
-[N] times; you own it now. Read the report file for what was tried." A loop
-that survives three resumes usually means the implementer cannot see its
-own problem — fresh eyes and a capability bump in one move.
+**Rounds 4-5 — dispatch a fresh implementer using the allowed escalation
+ladder** from SKILL.md (Terra medium → Terra high → Luna max), with the brief
+path, the report-file path, the open findings, and this framing: "A prior
+implementer attempted this task [N] times; you own it now. Read the report file
+for what was tried." Record and show the changed model/effort before dispatch.
+If the task is already at Luna max, use a fresh Luna max context only when the
+brief or evidence has materially improved; otherwise stop for a scope decision
+rather than choosing an unapproved model.
 
 **Every round, either way:** the implementer fixes, re-runs the tests
 covering the amended code, appends its fix report to the same report file,

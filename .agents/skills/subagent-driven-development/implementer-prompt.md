@@ -5,8 +5,8 @@ Use this template when dispatching an implementer subagent.
 ```
 Subagent (general-purpose):
   description: "Implement Task N: [task name]"
-  model: [MODEL — REQUIRED: choose per SKILL.md Model Selection; an omitted
-         model silently inherits the session's most expensive one]
+  model: [MODEL — REQUIRED: use an allowed pair from SKILL.md Model Selection]
+  reasoning_effort: [EFFORT — REQUIRED: use the matching allowed effort]
   prompt: |
     You are implementing Task N: [task name]
 
@@ -41,8 +41,10 @@ Subagent (general-purpose):
 
     Work from: [directory]
 
-    **While you work:** If you encounter something unexpected or unclear, **ask questions**.
-    It's always OK to pause and clarify. Don't guess or make assumptions.
+    **While you work:** If a blocker or decision prevents safe progress, notify
+    the coordinator promptly and state exactly what is needed. Otherwise keep
+    routine progress in the report file and return one concise update when the
+    task is complete; do not send status-only pings.
 
     While iterating, run the focused test for what you're changing; run the
     full suite once before committing, not after every edit.
@@ -86,8 +88,9 @@ Subagent (general-purpose):
 
     **How to escalate:** Report back with status BLOCKED or NEEDS_CONTEXT. Describe
     specifically what you're stuck on, what you've tried, and what kind of help you need.
-    The controller can provide more context, re-dispatch with a more capable model,
-    or break the task into smaller pieces.
+    The controller can provide more context, move up the approved model/effort
+    ladder, or break the task into smaller pieces. Never request or use a model
+    outside the user's allowlist.
 
     ## Before Reporting Back: Self-Review
 
