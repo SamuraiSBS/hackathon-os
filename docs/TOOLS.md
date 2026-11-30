@@ -10,6 +10,10 @@ The included skill names are `using-superpowers`, `brainstorming`, `writing-plan
 
 The project also includes the portable `improve-project` skill and project-scoped Codex/OpenCode agent profiles. It works from `.agents/skills/`; only agent registration and fresh-session launch vary by runtime. See `docs/PROJECT-IMPROVEMENT-LOOP.md`.
 
+## Optional external skill: Impeccable
+
+`impeccable` is not bundled with this template. When the active runtime provides it, use it for UI design, critique, accessibility or responsive audits, and focused refinement; follow its own setup and the playbook for the requested work. Load its context once per session, preserve the accepted Hackathon OS brief, platform, direction, and scope, and inspect the rendered result when the target can run. Do not require installing it, or load it for backend-only work. If it is unavailable, the workflow remains complete using `AGENTS.md`, `docs/WORKFLOW.md`, `docs/PRODUCT-QUALITY.md`, and `docs/DESIGN-CATALOG.md`.
+
 ## Optional profile tools
 
 Plugins and their authentication belong to each user's Codex profile. Check the active session before relying on a connector; setup commands and capabilities can change, so use each provider's current official installation instructions.
