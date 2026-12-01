@@ -3,10 +3,11 @@
 Part of superpowers:subagent-driven-development. Every task in the plan is
 complete.
 
-The final whole-branch review gets a package too: run
-`bash scripts/review-package PLAN_FILE MERGE_BASE HEAD` (MERGE_BASE = the commit the
-branch started from, e.g. `git merge-base main HEAD`) and include the
-printed path in the final review dispatch, so the final reviewer reads
+Record the integration branch's full local ref as INTEGRATION_REF and its
+full tip SHA after integration as INTEGRATION_HEAD. For the final review,
+run `bash scripts/review-package --task-ref INTEGRATION_REF PLAN_FILE MERGE_BASE INTEGRATION_HEAD`
+(MERGE_BASE is the commit the branch started from). Include the printed
+path in the final review dispatch, so the final reviewer reads
 one file instead of re-deriving the branch diff with git commands. Dispatch
 on the most capable available model (see SKILL.md's Model Selection), using
 superpowers:requesting-code-review's
@@ -19,7 +20,8 @@ with the complete findings list — not one fixer per finding.
 Per-finding fixers each rebuild context and re-run suites; a real
 session's final-review fix wave cost more than all its tasks combined.
 Then run exactly one scoped re-review of the fix wave
-(`bash scripts/review-package PLAN_FILE FIX_BASE HEAD` over the fix range,
+(`bash scripts/review-package --task-ref INTEGRATION_REF PLAN_FILE FIX_BASE REPORTED_HEAD`
+over the fix range on the same recorded branch,
 [re-review-prompt.md](../re-review-prompt.md)).
 Adjudicate any residual findings as in the fix loop's breaker
 (references/fix-loop.md): park with rulings, or rule on the load-bearing

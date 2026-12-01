@@ -43,7 +43,9 @@ output; dispatch the re-review once all three are present. Name the
 covering test files in the fix message — a one-line fix does not need the
 whole suite.
 
-**The re-review is scoped.** Run `bash scripts/review-package PLAN_FILE FIX_BASE HEAD`
+**The re-review is scoped.** Verify the fix report against the recorded task
+branch and file scope. Run
+`bash scripts/review-package --task-ref TASK_REF PLAN_FILE FIX_BASE REPORTED_HEAD`
 where FIX_BASE is the head the previous review saw, and dispatch
 [re-review-prompt.md](../re-review-prompt.md) with the findings list, the
 brief, the report file, and the printed diff path. The re-reviewer verdicts

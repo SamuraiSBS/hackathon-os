@@ -191,8 +191,12 @@ decisions, not empty polls.
 
 ### 1. Dispatch the implementer
 
-Record BASE (`git rev-parse HEAD`) before dispatching — the review package
-and fix-round diffs need it.
+Before dispatching, record BASE (`git rev-parse HEAD` in the task checkout)
+and the full expected local branch ref (`refs/heads/…`) in the ledger. Record
+the task ref before seeing the implementer's report. In a plan organized by
+P0/P1/P2 tables, use the [implementation plan template](../../../templates/IMPLEMENTATION-PLAN.md)
+to turn each delegated row into a `### Task N: Title` section. Include the
+requirements and checks the implementer needs in that section.
 
 - **Task brief:** before dispatching an implementer, run this skill's
   `bash scripts/task-brief PLAN_FILE N` — it extracts the task's full text to a
@@ -233,7 +237,11 @@ Template: [implementer-prompt.md](implementer-prompt.md)
 
 Implementer subagents report one of four statuses. Handle each appropriately:
 
-**DONE:** Generate the review package (`bash scripts/review-package PLAN_FILE BASE HEAD`, from this skill's directory — it prints the unique file path it wrote; BASE is the commit you recorded before dispatching the implementer — never `HEAD~1`, which silently drops all but the last commit of a multi-commit task), then dispatch the task reviewer with the printed path.
+**DONE:** Record the full final commit SHA from the report as REPORTED_HEAD.
+Check the task checkout for uncommitted changes to the task files and verify
+the changed paths against the brief. Use the recorded task ref and BASE to
+package the reported result as described below, then dispatch the reviewer
+with the printed path.
 
 **Any other status** (DONE_WITH_CONCERNS, NEEDS_CONTEXT, BLOCKED): read
 [references/handling-reports.md](references/handling-reports.md) and follow
@@ -251,15 +259,16 @@ report missing either verdict — spec compliance AND task quality are both
 required. Implementer self-review never replaces the task review; both are
 needed.
 
-- Hand the reviewer its diff as a file: run this skill's
-  `bash scripts/review-package PLAN_FILE BASE HEAD` and pass the reviewer the file path
-  it prints (or, without bash: `git log --oneline`, `git diff --stat`,
-  and `git diff -U10` for the range, redirected to one uniquely named
-  file). The output never enters your own context, and the reviewer sees
-  the commit list, stat summary, and full diff with context in one Read
-  call. Use the BASE you recorded before dispatching the implementer —
-  never `HEAD~1`, which silently truncates multi-commit tasks. Never
-  dispatch a task reviewer without a diff file.
+- From the project checkout, invoke this skill's
+  `bash scripts/review-package --task-ref TASK_REF PLAN_FILE BASE REPORTED_HEAD`
+  using the script's full path. The package checks that the reported SHA is
+  the tip of the branch recorded for the task and includes every commit
+  since BASE. If the check fails, reconcile the branch and implementer's
+  report before sending anything to review. Without Bash, verify that
+  `git show-ref --verify --hash TASK_REF` matches the reported SHA, check that
+  BASE is an ancestor and the range is nonempty, and collect
+  `git log --oneline`, `git diff --stat`, and `git diff -U10` for that same
+  immutable range in one unique file. Pass the file path to the reviewer.
 - **Reviewer inputs:** the task reviewer gets three paths — the same brief
   file, the report file, and the review package — plus the global
   constraints that bind the task.
