@@ -82,10 +82,16 @@ export default function App() {
   const [params] = useSearchParams();
   const [query, setQuery] = useState(params.get('q') ?? '');
   const main = useRef<HTMLElement>(null);
+  const route = location.pathname + location.search;
+  const previousRoute = useRef(route);
   useEffect(() => {
     setQuery(new URLSearchParams(location.search).get('q') ?? '');
-    main.current?.focus();
-  }, [location.pathname, location.search]);
+    // Preserve initial scroll and Tab order, including Strict Mode's effect replay.
+    if (previousRoute.current !== route) {
+      previousRoute.current = route;
+      main.current?.focus();
+    }
+  }, [route, location.search]);
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     navigate(query.trim() ? `/?q=${encodeURIComponent(query.trim())}` : '/');

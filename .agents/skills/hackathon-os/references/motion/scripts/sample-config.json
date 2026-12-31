@@ -1,0 +1,10 @@
+{
+  "input": "synthetic-input-valid.pptx",
+  "output": "synthetic-output-standalone.pptx",
+  "template_pptx": "animation-templates.pptx",
+  "slide": 1,
+  "shape_ids": [2, 3],
+  "effect": "fly",
+  "trigger": "with-previous",
+  "duration_ms": 650
+}

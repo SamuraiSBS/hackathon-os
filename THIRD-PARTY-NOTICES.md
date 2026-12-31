@@ -2,10 +2,10 @@
 
 ## Superpowers
 
-Скопированные Superpowers-навыки в .agents/skills/* происходят из obra/superpowers.
+Ранее включённые в Hackathon OS навыки происходят из obra/superpowers. В 2.0 соответствующие инструкции переработаны и собраны в тематические руководства. Уведомление о лицензии сохранено для атрибуции.
 
 - Source: https://github.com/obra/superpowers
-- Installed commit: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b
+- Baseline commit: 2ce8aa15d05bd57213e6f746f953aafb7ded7a8b
 - License: MIT
 
 MIT License
